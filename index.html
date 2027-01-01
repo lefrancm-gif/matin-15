@@ -68,7 +68,7 @@ function makeAvatarRenderer(){
  const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:false});
  if(!gl){cv.remove();return null}
  const vert=`attribute vec3 p;attribute vec3 n;attribute vec3 c;uniform vec4 cam;uniform vec4 viewport;varying vec3 color;varying vec3 normalView;void main(){float x=p.x*cam.x+p.z*cam.y;float z=-p.x*cam.y+p.z*cam.x;float y=p.y*cam.z-z*cam.w;float d=p.y*cam.w+z*cam.z;float q=1.0-d*.09;gl_Position=vec4(x*viewport.x+viewport.z*q,y*viewport.y+viewport.w*q,-d*.28,q);float nx=n.x*cam.x+n.z*cam.y;float nz=-n.x*cam.y+n.z*cam.x;normalView=normalize(vec3(nx,n.y*cam.z-nz*cam.w,n.y*cam.w+nz*cam.z));color=c;}`;
- const frag=`precision mediump float;varying vec3 color;varying vec3 normalView;void main(){vec3 norm=normalize(normalView);float key=max(dot(norm,normalize(vec3(-.6,.8,.67))),0.0);float fill=max(dot(norm,normalize(vec3(.8,.3,-.6))),0.0);float rim=pow(max(1.0-abs(norm.z),0.0),2.0);float light=.52+.43*key+.14*fill+.045*rim;gl_FragColor=vec4(color*light,1.0);}`;
+ const frag=`precision mediump float;varying vec3 color;varying vec3 normalView;void main(){vec3 norm=normalize(normalView);float key=max(dot(norm,normalize(vec3(-.6,.8,.67))),0.0);float fill=max(dot(norm,normalize(vec3(.8,.3,-.6))),0.0);float rim=pow(max(1.0-abs(norm.z),0.0),2.0);float light=.70+.32*key+.10*fill+.025*rim;gl_FragColor=vec4(color*light,1.0);}`;
  function shader(type,src){let sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
  let pr=gl.createProgram();try{gl.attachShader(pr,shader(gl.VERTEX_SHADER,vert));gl.attachShader(pr,shader(gl.FRAGMENT_SHADER,frag));gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(pr))}catch(e){cv.remove();return null}
  gl.useProgram(pr);let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);
@@ -77,7 +77,7 @@ function makeAvatarRenderer(){
  gl.enable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);canvas.style.display='none';
  const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,f)=>a.map(v=>v*f),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>{let l=Math.hypot(...a);return l>.00001?mul(a,1/l):[0,1,0]};
  const col=h=>[parseInt(h.slice(0,2),16)/255,parseInt(h.slice(2,4),16)/255,parseInt(h.slice(4,6),16)/255];
- const skin=col('dca98d'),skin2=col('c9967e'),skinLight=col('e8b99a'),tee=col('396c66'),teeDark=col('2b5553'),pants=col('334756'),pantsDark=col('283946'),shoe=col('e8e8df'),sole=col('b3bdb7'),black=col('171d22'),hair=[col('77736e'),col('aaa49c'),col('bdb8ae'),col('5b5754'),col('98928a')],white=col('eee8db'),iris=col('635c53');
+ const skin=col('e7b39a'),skin2=col('d2a08c'),skinLight=col('edbca1'),tee=col('396c66'),teeDark=col('2b5553'),pants=col('334756'),pantsDark=col('283946'),shoe=col('e8e8df'),sole=col('b3bdb7'),black=col('171d22'),hair=[col('77736e'),col('aaa49c'),col('bdb8ae'),col('5b5754'),col('98928a')],white=col('eee8db'),iris=col('635c53');
  const X=[1,0,0],Y=[0,1,0],Z=[0,0,1];
  let data=[];
  function emit(p,n,c){data.push(...p,...n,...c)}
@@ -99,7 +99,7 @@ function makeAvatarRenderer(){
   loft(a,R,U,F,[[-r1*.38,r1*.30,r1*.30],[0,r1,r1*.96],[L*.30,r1*(1+bulge),r1*(1+bulge)*.92],[L*.72,r2*1.13,r2*1.03],[L,r2,r2*.94],[L+r2*.34,r2*.25,r2*.25]],c,12)
  }
  function tube(a,b,r,c){let [R,U,F]=axes(a,b),L=Math.hypot(...sub(b,a));if(L<.001)return;loft(a,R,U,F,[[0,r,r],[L,r,r]],c,7)}
- let curlSeeds=Array.from({length:38},(_,i)=>[Math.sin(i*12.9898)*43758.5453%1,Math.cos(i*78.233)*28511.763%1]);
+ 
  function model(s,k){
   let U=unit(sub(s.ch,s.pel)),R=unit(sub(sub(s.rs,s.ls),mul(U,dot(sub(s.rs,s.ls),U)))),F=unit(cross(R,U));
   if(k==='dead'||k==='bridge')F=mul(F,-1);
@@ -109,11 +109,11 @@ function makeAvatarRenderer(){
   ell(local(s.pel,R,U,F,0,-.045,0),R,U,F,.169,.112,.104,pants,10,16);
   loft(s.pel,R,U,F,[[-.065,.169,.104],[-.04,.17,.105],[.008,.164,.1],[.018,.158,.096]],pantsDark,20);
   // Raised neckline and collar.
-  let neckBase=local(s.ch,R,U,F,0,.063,.003);limb(neckBase,s.neck,.064,.052,skin2);
+  let neckBase=local(s.ch,R,U,F,0,.063,.003);limb(neckBase,mix(s.neck,s.head,.42),.059,.047,skin);
   loft(neckBase,R,U,F,[[-.006,.071,.066],[.012,.071,.066],[.023,.060,.057]],teeDark,18);
   for(let sign of [-1,1]){
    let key=sign<0?'l':'r',sh=s[key+'s'],el=s[key+'e'],ha=s[key+'h'],hi=s[key+'p'],kn=s[key+'k'],an=s[key+'a'],ft=s[key+'f'];
-   let sleeve=mix(sh,el,.34);ell(sh,R,U,F,.079,.085,.079,tee,8,12);limb(sh,sleeve,.071,.061,tee,.02);limb(sleeve,el,.054,.042,skin,.05);ell(el,X,Y,Z,.043,.043,.042,skin,6,10);limb(el,ha,.044,.026,skin,.09);
+   let sleeve=mix(sh,el,.34);ell(sh,R,U,F,.068,.071,.070,tee,10,14);limb(sh,sleeve,.067,.058,tee,.02);limb(sleeve,el,.054,.042,skin,.05);ell(el,X,Y,Z,.043,.043,.042,skin,6,10);limb(el,ha,.044,.026,skin,.09);
    let handAxis=unit(sub(ha,el)),handC=add(ha,mul(handAxis,.026)),[hR,hU,hF]=axes(el,ha,F);ell(handC,hR,hU,hF,.032,.048,.019,skinLight,8,10);ell(add(handC,mul(hR,sign*.028)),hR,hU,hF,.011,.025,.013,skin,6,8);
    limb(hi,kn,.091,.058,pants,.10);ell(kn,X,Y,Z,.060,.060,.059,pants,8,12);limb(kn,an,.061,.037,pants,.14);
    // Shoe shape follows the ankle-to-toe direction, with a proper sole and laces.
@@ -125,21 +125,21 @@ function makeAvatarRenderer(){
   // An individual face: slightly long oval, high forehead, cheeks and chin.
   let H=s.head,HU=unit(sub(s.head,s.neck)),HR=unit(sub(R,mul(HU,dot(R,HU)))),HF=unit(cross(HR,HU));if(dot(HF,F)<0)HF=mul(HF,-1);
   let P=(x,y,z)=>local(H,HR,HU,HF,x,y,z);
-  loft(H,HR,HU,HF,[[-.127,.006,.010,.008],[-.114,.035,.038,.010],[-.098,.058,.056,.004],[-.070,.074,.068,-.002],[-.035,.083,.073,.001],[.006,.084,.076,0],[.045,.082,.075,-.001],[.083,.073,.067,-.007],[.110,.052,.048,-.011],[.126,.005,.006,-.008]],skin,28);
+  loft(H,HR,HU,HF,[[-.127,.006,.010,.008],[-.114,.035,.038,.010],[-.098,.058,.056,.004],[-.070,.074,.068,-.002],[-.035,.083,.073,.001],[.006,.086,.075,0],[.045,.082,.074,-.001],[.083,.073,.067,-.007],[.110,.052,.048,-.011],[.126,.005,.006,-.008]],skin,40);
   // Ears, eyes, brows, nose, lips and understated beard shadow.
   for(let sign of [-1,1]){
    ell(P(sign*.083,-.018,-.003),HR,HU,HF,.015,.029,.012,skin2,8,10);ell(P(sign*.090,-.019,.005),HR,HU,HF,.006,.018,.006,skin,6,8);
    ell(P(sign*.035,.010,.070),HR,HU,HF,.023,.011,.008,white,8,12);ell(P(sign*.035,.010,.077),HR,HU,HF,.009,.009,.004,iris,8,10);ell(P(sign*.035,.010,.080),HR,HU,HF,.004,.004,.002,black,6,8);ell(P(sign*.032,.013,.082),HR,HU,HF,.002,.002,.0015,white,6,8);
    tube(P(sign*.014,.031,.072),P(sign*.050,.036,.067),.0045,hair[3]);tube(P(sign*.050,.036,.067),P(sign*.064,.029,.059),.0035,hair[0]);
-   ell(P(sign*.051,-.041,.054),HR,HU,HF,.023,.026,.015,skinLight,8,12);
+   
    ell(P(sign*.011,-.039,.089),HR,HU,HF,.009,.006,.006,skin2,6,10)
   }
   ell(P(0,-.015,.079),HR,HU,HF,.014,.032,.017,skin,8,12);ell(P(0,-.034,.096),HR,HU,HF,.019,.013,.015,skinLight,8,12);
   ell(P(0,-.067,.066),HR,HU,HF,.031,.007,.008,col('a87567'),8,12);ell(P(0,-.073,.067),HR,HU,HF,.024,.004,.004,col('ce9180'),6,10);
   // Curly salt-and-pepper hair with receding hairline.
   ell(P(0,.045,-.041),HR,HU,HF,.087,.089,.057,hair[0],10,16);
-  for(let sign of [-1,1])for(let i=0;i<11;i++){let t=i/10,yy=-.005+.103*t,zz=-.021-.010*Math.sin(t*5),xx=sign*(.079-.025*Math.pow(t,3));ell(P(xx,yy,zz),HR,HU,HF,.017+.005*Math.sin(i*2),.019,.026,hair[(i+2)%hair.length],6,9)}
-  for(let i=0;i<23;i++){let phi=i*2.39996,rr=.025+.046*(i%7)/6,x=Math.cos(phi)*rr,z=-.022+Math.sin(phi)*rr*.68,y=.104+.025*(1-rr/.09)+.007*Math.sin(i*3);ell(P(x,y,z),HR,HU,HF,.018,.019+.009*(i%3)/2,.023,hair[i%hair.length],7,10)}
+  for(let sign of [-1,1])for(let i=0;i<11;i++){let t=i/10,yy=-.005+.103*t,zz=-.021-.010*Math.sin(t*5),xx=sign*(.079-.025*Math.pow(t,3));ell(P(xx,yy,zz),HR,HU,HF,.014+.003*Math.sin(i*2),.017,.024,hair[(i+2)%hair.length],8,12)}
+  for(let i=0;i<23;i++){let phi=i*2.39996,rr=.025+.046*(i%7)/6,x=Math.cos(phi)*rr,z=-.022+Math.sin(phi)*rr*.68,y=.104+.025*(1-rr/.09)+.007*Math.sin(i*3);ell(P(x,y,z),HR,HU,HF,.014,.017+.010*(i%3)/2,.021,hair[i%hair.length],8,12)}
   // Dark thick-rimmed rectangular glasses, bridge and temples.
   for(let sign of [-1,1]){let cx=sign*.040;let outline=[[-.030,.025],[-.022,.031],[.023,.029],[.031,.020],[.029,-.007],[.019,-.017],[-.016,-.017],[-.027,-.008],[-.030,.025]];for(let i=0;i<outline.length-1;i++){let a=outline[i],b=outline[i+1],aa=P(cx+a[0],a[1],.084-.011*Math.abs(cx+a[0])/.075),bb=P(cx+b[0],b[1],.084-.011*Math.abs(cx+b[0])/.075);tube(aa,bb,.0043,black);ell(aa,HR,HU,HF,.0043,.0043,.0043,black,4,6)}
    tube(P(sign*.073,.026,.072),P(sign*.086,.019,-.040),.0035,black)
@@ -150,7 +150,7 @@ function makeAvatarRenderer(){
  function render(now){
   if(!cv.isConnected)return;let w=cv.clientWidth,h=cv.clientHeight,dpr=Math.min(2,devicePixelRatio||1);if(!w||!h)return;if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}gl.viewport(0,0,cv.width,cv.height);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   let k=steps[idx].key,ground=['bird','dead','bridge','side'].includes(k),theta=angle,tilt=ground?.34:.12,t=(now-phaseStart)/1000*(k==='cloud'||k==='shift'||k==='open'||k==='breath'?1:1.5),s=pose(k,t),scale=Math.min(w/(ground?2.45:1.55),h/(ground?1.52:2.08)),cx=w/2,cy=h*(ground?.72:.90);
-  if(zoom){s=base();theta=angle;tilt=.03;scale=Math.min(w/.79,h/.70);let head=s.head,zz=-head[0]*Math.sin(theta)+head[2]*Math.cos(theta),yy=head[1]*Math.cos(tilt)-zz*Math.sin(tilt);cy=h*.49+yy*scale/(1-(head[1]*Math.sin(tilt)+zz*Math.cos(tilt))*.09)}
+  if(zoom){s=base();theta=angle;tilt=.03;scale=Math.min(w/.48,h/.48);let head=s.head,zz=-head[0]*Math.sin(theta)+head[2]*Math.cos(theta),yy=head[1]*Math.cos(tilt)-zz*Math.sin(tilt);cy=h*.43+yy*scale/(1-(head[1]*Math.sin(tilt)+zz*Math.cos(tilt))*.09)}
   gl.uniform4f(camera,Math.cos(theta),Math.sin(theta),Math.cos(tilt),Math.sin(tilt));gl.uniform4f(viewport,2*scale/w,2*scale/h,2*cx/w-1,1-2*cy/h);
   data=[];
   if(!zoom){let sh=col('cad9ce'),ar=ground?.93:.25;ell([0,.007,ground?-.12:0],X,Y,Z,ground?.34:.30,.006,ar,sh,5,20);if(k==='wall'){let A=[-.65,0,.76],B=[.65,0,.76],C=[.65,1.85,.76],D=[-.65,1.85,.76],n=[0,0,-1],c=col('c2d4ca');tri(A,B,C,n,n,n,c);tri(A,C,D,n,n,n,c)}}
